@@ -16,13 +16,12 @@ Data: copy or symlink `train.bin` and `val.bin` from `wsd-replication/data/` int
 ## Running, in order
 
 ```bash
-python sweep.py configs/0_pilot.yaml          # ~10 min: per-size timing + step-branch check
-#   -> update SEC_PER_STEP in sweep.py from the printed minutes
+python sweep.py configs/0_pilot.yaml          # ~10 min: per-size timing + step-branch check (done)
 python sweep.py configs/1_lr_sweep.yaml       # ~2 h: peak LR for the S and L models
 python fit.py pick_lr                         # writes s and l into configs/best_lr.yaml
-python sweep.py configs/2_main.yaml           # ~10 h: all schedules, three sizes, seed 0
-python sweep.py configs/3_seeds.yaml          # ~6 h: seeds 1-2 of the M model (noise floor)
-python sweep.py configs/4_lr_transfer.yaml    # ~1.6 h: M model at half and double peak LR
+python sweep.py configs/2_main.yaml           # ~11 h: all schedules, three sizes, seed 0
+python sweep.py configs/3_seeds.yaml          # ~6.6 h: seeds 1-2 of the M model (noise floor)
+python sweep.py configs/4_lr_transfer.yaml    # ~1.8 h: M model at half and double peak LR
 python fit.py fit                             # fits, predictions, metrics -> analysis/
 ```
 

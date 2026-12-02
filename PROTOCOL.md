@@ -82,8 +82,12 @@ itself a factor worth reporting.
 
 ## Compute
 
-About 0.1 h pilot, 2 h LR sweep, 10 h main, 6 h seeds, 1.6 h LR transfer: ~20 GPU-hours on the
-RTX 3070 Ti (S and L per-step times are estimates until the pilot runs).
+Measured in the pilot (s/step incl. evals): S 0.089, M 0.11, L 0.18. About 2 h LR sweep, 11.3 h
+main, 6.6 h seeds, 1.8 h LR transfer: ~22 GPU-hours on the RTX 3070 Ti.
+
+Pilot check (2026-12-02, GPU, bf16): a step-decay run branched off a constant trunk at step 960
+gave the same validation losses at steps 1000-1200 and the same final 200-batch loss
+(2.325741631090641) as the same run from scratch.
 
 ## Changes after data collection
 

@@ -29,9 +29,9 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BEST_LR_FILE = os.path.join(HERE, "configs", "best_lr.yaml")
-# seconds per step on the RTX 3070 Ti, batch 32 x 256, incl. evals, by n_embd.
-# 384 was measured in the WSD study; the others are guesses until configs/0_pilot.yaml has run.
-SEC_PER_STEP = {256: 0.07, 384: 0.10, 512: 0.17}
+# seconds per step on the RTX 3070 Ti, batch 32 x 256, incl. evals, by n_embd
+# (measured by configs/0_pilot.yaml, 2026-12-02)
+SEC_PER_STEP = {256: 0.089, 384: 0.11, 512: 0.18}
 
 
 def load_best_lr():
