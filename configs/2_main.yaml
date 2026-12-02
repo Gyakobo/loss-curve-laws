@@ -1,0 +1,44 @@
+# Main experiments, seed 0, all three sizes (~10 GPU-hours; checkpoints ~3 GB per size).
+# Per size: one 24k-step constant trunk; cosine (to 10%, to 0), linear-to-0 and a 24k cosine
+# from scratch; WSD and step decays as branches off the trunk. Order matters: trunks first.
+base: {}
+runs:
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, schedule: constant, steps: 24000, save_at: '4800,7200,9600,10800,19200', big_eval_at: '6000,12000'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, schedule: cosine, steps: 12000}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, schedule: cosine, final_ratio: 0.0, steps: 12000}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, schedule: linear, final_ratio: 0.0, steps: 12000}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, schedule: cosine, steps: 24000, big_eval_at: '12000'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: linear, cooldown_frac: 0.1}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: linear, cooldown_frac: 0.2}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: linear, cooldown_frac: 0.4}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: step, step_at: '0.8', step_factors: '0.1'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: step, step_at: '0.6,0.8', step_factors: '0.3,0.1'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, steps: 6000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, steps: 24000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, schedule: constant, steps: 24000, save_at: '4800,7200,9600,10800,19200', big_eval_at: '6000,12000'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, schedule: cosine, steps: 12000}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, schedule: cosine, final_ratio: 0.0, steps: 12000}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, schedule: linear, final_ratio: 0.0, steps: 12000}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, schedule: cosine, steps: 24000, big_eval_at: '12000'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: linear, cooldown_frac: 0.1}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: linear, cooldown_frac: 0.2}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: linear, cooldown_frac: 0.4}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: step, step_at: '0.8', step_factors: '0.1'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: step, step_at: '0.6,0.8', step_factors: '0.3,0.1'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, steps: 6000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, steps: 24000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, schedule: constant, steps: 24000, save_at: '4800,7200,9600,10800,19200', big_eval_at: '6000,12000'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, schedule: cosine, steps: 12000}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, schedule: cosine, final_ratio: 0.0, steps: 12000}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, schedule: linear, final_ratio: 0.0, steps: 12000}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, schedule: cosine, steps: 24000, big_eval_at: '12000'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: linear, cooldown_frac: 0.1}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: linear, cooldown_frac: 0.2}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: linear, cooldown_frac: 0.4}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: step, step_at: '0.8', step_factors: '0.1'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: step, step_at: '0.6,0.8', step_factors: '0.3,0.1'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, steps: 6000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, steps: 24000, trunk: 'constant_lr{lr:g}_steps24000{size_tag}_s{seed}', schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2}

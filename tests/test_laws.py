@@ -1,0 +1,80 @@
+import os
+import sys
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import laws  # noqa: E402
+from schedules import ScheduleSpec, lr_array  # noqa: E402
+
+W, PEAK = 20, 1e-3
+
+
+def curve(steps=400, every=10, **kw):
+    spec = ScheduleSpec(steps=steps, warmup=W, **kw)
+    s = np.arange(W, steps + 1, every)
+    return laws.Curve(kw["schedule"], np.array(lr_array(spec, PEAK)), W, s, np.zeros(len(s)))
+
+
+def test_s2_momentum_equals_double_sum():
+    c = curve(schedule="cosine")
+    lam = 0.99
+    eta = c.eta
+    got = laws.s2_momentum(c, lam)
+    for s, g in zip(c.steps, got):
+        # S2(s) = sum_{i<s} sum_{W<=k<=i} (eta_{k-1} - eta_k) lam^(i-k)
+        tot = sum((eta[k - 1] - eta[k]) * lam ** (i - k) for i in range(s) for k in range(W, i + 1))
+        assert g == pytest.approx(tot, abs=1e-12)
+
+
+def test_mpl_ld_equals_formula():
+    c = curve(schedule="step", step_at="0.5,0.75", step_factors="0.3,0.1")
+    B, C, beta, gamma = 50.0, 2.0, 0.4, 0.6
+    f = laws._MPLFeatures(c)
+    got = f.ld(B, C, beta, gamma)
+    eta = np.concatenate([[c.eta[W - 1]], c.eta[W:]])
+    for t, g in zip(c.steps - W, got):
+        ld = 0.0
+        for k in range(1, t + 1):
+            S = eta[k:t + 1].sum()
+            ld += (eta[k - 1] - eta[k]) * (1 - (C * eta[k] ** -gamma * S + 1) ** -beta)
+        assert g == pytest.approx(B * ld, rel=1e-10, abs=1e-14)
+
+
+def test_constant_lr_has_no_annealing_term():
+    c = curve(schedule="constant")
+    assert np.all(laws.s2_momentum(c, 0.999) == 0)
+    assert np.all(laws._MPLFeatures(c).ld(10, 1, 0.5, 0.5) == 0)
+
+
+def test_binning_is_close_to_exact():
+    c = curve(steps=2000, schedule="cosine")
+    th = dict(L0=1.5, A=0.5, alpha=0.5, B=100.0, C=2.0, beta=0.4, gamma=0.5)
+    exact = laws.make_law("mpl", bin=1)
+    binned = laws.make_law("mpl", bin=10)
+    v = np.array([th[k] for k in exact.params])
+    assert np.max(np.abs(exact.predict(v, c) - binned.predict(v, c))) < 1e-3
+
+
+@pytest.mark.parametrize("name,truth", [
+    ("tissue", dict(L0=1.6, A=0.5, alpha=0.6, C=0.2)),
+    ("noanneal", dict(L0=1.6, A=0.5, alpha=0.6)),
+])
+def test_fit_recovers_known_parameters(name, truth):
+    law = laws.make_law(name)
+    cs = [curve(steps=2000, every=20, schedule=s) for s in ("constant", "cosine")]
+    v = np.array([truth[k] for k in law.params])
+    for c in cs:
+        c.loss = law.predict(v, c)
+    f = laws.fit(law, cs)
+    for k, val in truth.items():
+        assert f.params[k] == pytest.approx(val, rel=2e-2)
+    m = laws.metrics(f.predict(cs[1]), cs[1])
+    assert m["mae"] < 1e-4
+
+
+def test_metrics():
+    c = laws.Curve("x", np.ones(10), 1, np.arange(1, 5), np.array([1.0, 2.0, 3.0, 4.0]))
+    m = laws.metrics(np.array([1.0, 2.0, 3.0, 5.0]), c)
+    assert m["final_err"] == 1.0 and m["max_abs"] == 1.0 and m["mae"] == 0.25

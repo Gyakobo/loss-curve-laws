@@ -1,0 +1,11 @@
+# Pilot (~10 min): seconds per step and peak memory for each size, and a check that a
+# step-decay branch equals the same run from scratch (run `python fit.py` nothing yet).
+# After it, update SEC_PER_STEP in sweep.py from the printed minutes.
+base: {}
+runs:
+- {n_layer: 4, n_head: 4, n_embd: 256, schedule: constant, steps: 600, lr: 0.001, seed: 99, name: pilot_time_s}
+- {n_layer: 6, n_head: 6, n_embd: 384, schedule: constant, steps: 600, lr: 0.001, seed: 99, name: pilot_time_m}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, schedule: constant, steps: 600, lr: 0.001, seed: 99, name: pilot_time_l}
+- {schedule: constant, steps: 1200, lr: 0.0012, seed: 98, save_at: '960'}
+- {schedule: step, step_at: '0.8', step_factors: '0.1', steps: 1200, lr: 0.0012, seed: 98, trunk: constant_lr0.0012_steps1200_s98}
+- {schedule: step, step_at: '0.8', step_factors: '0.1', steps: 1200, lr: 0.0012, seed: 98, name: pilot_step_scratch}

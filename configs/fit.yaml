@@ -1,0 +1,13 @@
+# How `python fit.py fit` fits and scores the laws (see PROTOCOL.md, "Analysis").
+min_step: 1000          # fit and score only steps >= 1000 (the first ~8% is a different regime)
+huber_delta: 0.005      # nats; residuals larger than this count linearly
+laws:
+  noanneal: {}
+  tissue: {lam: 0.999}            # Tissue et al.'s default momentum decay
+  tissue_lam: {max_starts: 12}    # same law, lambda fitted
+  mpl: {bin: 10, max_starts: 16}  # fitted with 10-step binning, always scored exactly
+fit_sets:
+  # F2: Tissue et al.'s recipe -- one constant and one cosine run
+  F2: ["constant@24000:12000", "cosine@12000"]
+  # F3: plus one WSD run (the synthetic check shows MPL needs a decay-shape run to pin beta, gamma)
+  F3: ["constant@24000:12000", "cosine@12000", "wsd_sqrt0.2@12000"]

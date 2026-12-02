@@ -1,0 +1,10 @@
+data/*.bin
+checkpoints*/
+__pycache__/
+.pytest_cache/
+venv/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+# results/, analysis/ and configs/best_lr.yaml ARE tracked: they are the study's data

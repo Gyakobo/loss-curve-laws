@@ -1,0 +1,21 @@
+# Peak-LR sweep for the S and L models (~2 GPU-hours): a 6k-step WSD run (sqrt, 20%) per LR,
+# as a constant trunk plus a cooldown branch. Then `python fit.py pick_lr` writes
+# configs/best_lr.yaml. The M model (6x384) reuses the WSD study's best WSD LR, 1.2e-3.
+base: {}
+runs:
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: 0.0006, seed: 0, schedule: constant, steps: 6000, save_at: '4800'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: 0.0006, seed: 0, schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2, steps: 6000, trunk: 'constant_lr{lr:g}_steps6000{size_tag}_s{seed}'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: 0.0012, seed: 0, schedule: constant, steps: 6000, save_at: '4800'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: 0.0012, seed: 0, schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2, steps: 6000, trunk: 'constant_lr{lr:g}_steps6000{size_tag}_s{seed}'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: 0.0024, seed: 0, schedule: constant, steps: 6000, save_at: '4800'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: 0.0024, seed: 0, schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2, steps: 6000, trunk: 'constant_lr{lr:g}_steps6000{size_tag}_s{seed}'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: 0.0048, seed: 0, schedule: constant, steps: 6000, save_at: '4800'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: 0.0048, seed: 0, schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2, steps: 6000, trunk: 'constant_lr{lr:g}_steps6000{size_tag}_s{seed}'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: 0.0006, seed: 0, schedule: constant, steps: 6000, save_at: '4800'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: 0.0006, seed: 0, schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2, steps: 6000, trunk: 'constant_lr{lr:g}_steps6000{size_tag}_s{seed}'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: 0.0012, seed: 0, schedule: constant, steps: 6000, save_at: '4800'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: 0.0012, seed: 0, schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2, steps: 6000, trunk: 'constant_lr{lr:g}_steps6000{size_tag}_s{seed}'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: 0.0024, seed: 0, schedule: constant, steps: 6000, save_at: '4800'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: 0.0024, seed: 0, schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2, steps: 6000, trunk: 'constant_lr{lr:g}_steps6000{size_tag}_s{seed}'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: 0.0048, seed: 0, schedule: constant, steps: 6000, save_at: '4800'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: 0.0048, seed: 0, schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2, steps: 6000, trunk: 'constant_lr{lr:g}_steps6000{size_tag}_s{seed}'}

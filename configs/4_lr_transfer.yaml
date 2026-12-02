@@ -1,0 +1,12 @@
+# Peak-LR transfer (~1.6 GPU-hours): the M model at half and double its peak LR. Laws fitted
+# at lr 1.2e-3 are asked to predict these runs (RQ3); they also get their own fits.
+base: {}
+runs:
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: 0.0006, seed: 0, schedule: constant, steps: 12000, save_at: '9600'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: 0.0006, seed: 0, schedule: cosine, steps: 12000}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: 0.0006, seed: 0, schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2, steps: 12000, trunk: 'constant_lr{lr:g}_steps12000{size_tag}_s{seed}'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: 0.0006, seed: 0, schedule: step, step_at: '0.8', step_factors: '0.1', steps: 12000, trunk: 'constant_lr{lr:g}_steps12000{size_tag}_s{seed}'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: 0.0024, seed: 0, schedule: constant, steps: 12000, save_at: '9600'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: 0.0024, seed: 0, schedule: cosine, steps: 12000}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: 0.0024, seed: 0, schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2, steps: 12000, trunk: 'constant_lr{lr:g}_steps12000{size_tag}_s{seed}'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: 0.0024, seed: 0, schedule: step, step_at: '0.8', step_factors: '0.1', steps: 12000, trunk: 'constant_lr{lr:g}_steps12000{size_tag}_s{seed}'}
