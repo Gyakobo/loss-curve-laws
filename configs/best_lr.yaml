@@ -1,2 +1,4 @@
 # written by `python fit.py pick_lr`; m comes from the WSD study (see PROTOCOL.md)
+l: 0.0012
 m: 0.0012
+s: 0.0024
