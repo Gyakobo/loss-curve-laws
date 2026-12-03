@@ -10,7 +10,7 @@ Laws (each fitted on a few runs, then asked to predict runs it never saw):
   tissue   Tissue, Wang & Wang (2024), "Scaling Law with Learning Rate Annealing",
            arXiv:2408.11029:
                L(s) = L0 + A * S1(s)^-alpha - C * S2(s)
-           S1(s) = sum of all LRs so far (warmup included).
+           S1(s) = sum of all LRs so far, warmup steps counted at the peak LR (as in the paper).
            S2(s) = sum_{i<s} m_i with the "annealing momentum" m_i = lam * m_{i-1} + (eta_{i-1} - eta_i),
            i.e. S2 = sum_i sum_{k<=i} (eta_{k-1} - eta_k) * lam^(i-k). The paper's default lam = 0.999;
            here lam is fixed at 0.999 ("tissue") or fitted ("tissue_lam"). Warmup steps do not
@@ -74,8 +74,15 @@ class Curve:
 # ---------------------------------------------------------------------------
 # schedule features (computed once per curve, cached)
 # ---------------------------------------------------------------------------
-def s1(curve):
-    cs = np.concatenate([[0.0], np.cumsum(curve.eta)])
+def s1(curve, warmup_at_peak=False):
+    """Sum of LRs so far. warmup_at_peak=True counts every warmup step at the peak LR, as
+    Tissue et al. (2024, Sec. 3.4) do ("compute S1 and S2 assuming a constant LR value eta_max
+    in the warmup stage")."""
+    eta = curve.eta
+    if warmup_at_peak:
+        eta = eta.copy()
+        eta[:curve.warmup] = eta[curve.warmup - 1]
+    cs = np.concatenate([[0.0], np.cumsum(eta)])
     return cs[curve.steps]
 
 
@@ -170,12 +177,13 @@ class Law:
 
 class NoAnneal(Law):
     name = "noanneal"
+    # S1 as in tissue (warmup at the peak LR), so noanneal is exactly tissue with C = 0
     params = ("L0", "A", "alpha")
     log_params = ("A", "alpha")
     bounds = {"L0": (0.0, 10.0), "A": (1e-6, 1e3), "alpha": (1e-3, 3.0)}
 
     def _features(self, c):
-        return {"s1": s1(c)}
+        return {"s1": s1(c, self.opts.get("warmup_at_peak", True))}
 
     def _predict(self, p, f):
         return p["L0"] + p["A"] * f["s1"] ** (-p["alpha"])
@@ -192,11 +200,12 @@ class Tissue(Law):
     log_params = ("A", "alpha", "C")
     bounds = {"L0": (0.0, 10.0), "A": (1e-6, 1e3), "alpha": (1e-3, 3.0), "C": (1e-6, 1e3)}
 
-    def __init__(self, lam=0.999, s2_warmup=False, **opts):
-        super().__init__(lam=lam, s2_warmup=s2_warmup, **opts)
+    def __init__(self, lam=0.999, s2_warmup=False, warmup_at_peak=True, **opts):
+        super().__init__(lam=lam, s2_warmup=s2_warmup, warmup_at_peak=warmup_at_peak, **opts)
 
     def _features(self, c):
-        return {"s1": s1(c), "s2": s2_momentum(c, self.opts["lam"], self.opts["s2_warmup"])}
+        return {"s1": s1(c, self.opts["warmup_at_peak"]),
+                "s2": s2_momentum(c, self.opts["lam"], self.opts["s2_warmup"])}
 
     def _predict(self, p, f):
         return p["L0"] + p["A"] * f["s1"] ** (-p["alpha"]) - p["C"] * f["s2"]
@@ -217,7 +226,7 @@ class TissueLam(Law):
               "one_minus_lam": (1e-5, 0.5)}
 
     def _features(self, c):
-        return {"s1": s1(c), "curve": c}
+        return {"s1": s1(c, self.opts.get("warmup_at_peak", True)), "curve": c}
 
     def _predict(self, p, f):
         s2 = s2_momentum(f["curve"], 1.0 - p["one_minus_lam"], self.opts.get("s2_warmup", False))

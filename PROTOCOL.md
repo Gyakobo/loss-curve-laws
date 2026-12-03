@@ -101,3 +101,11 @@ gave the same validation losses at steps 1000-1200 and the same final 200-batch 
   step-decay error moved from -0.088 to -0.108. (2) The 6k-step constant trunks of the LR sweep
   have the same seed and data as the first 6k steps of the 24k trunk; they are excluded from
   scoring as duplicates (`exclude_roles` in configs/fit.yaml). No decision rule changed.
+- 2026-12-03, on re-reading both papers' methods before writing. (3) Tissue et al. count warmup
+  steps at the peak LR in S1 (their Sec. 3.4); the first fits used the actual warmup LRs. Fixed
+  (`warmup_at_peak`, default on for tissue, tissue_lam and noanneal) and all fits rerun.
+  (4) The MPL paper fits on constant, cosine and a two-stage run, not a WSD run; fit set F3s
+  (constant + cosine + step x0.1 at 80 %) is added so each law is also tested on that recipe.
+  F2 and F3 stay the pre-registered sets. (5) Both papers state their laws for a fixed peak LR
+  (Tissue et al. Sec. 3.3: same "max learning rate"; Luo et al.: warmup peak "carefully picked"
+  in advance), so RQ3(b) is reported as outside both papers' stated scope.

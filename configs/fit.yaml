@@ -14,3 +14,6 @@ fit_sets:
   F2: ["constant@24000:12000", "cosine@12000"]
   # F3: plus one WSD run (the synthetic check shows MPL needs a decay-shape run to pin beta, gamma)
   F3: ["constant@24000:12000", "cosine@12000", "wsd_sqrt0.2@12000"]
+  # F3s: the MPL paper's own recipe -- constant, cosine and a two-stage (step) run
+  #      (added after seed-0 fits; see PROTOCOL.md)
+  F3s: ["constant@24000:12000", "cosine@12000", "step0.8x0.1@12000"]

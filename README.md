@@ -8,7 +8,7 @@ See [`PROTOCOL.md`](PROTOCOL.md) for the research questions, design and pre-regi
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q tests       # 35 tests, CPU, under a minute
+python -m pytest -q tests       # 38 tests, CPU, under a minute
 ```
 
 Data: copy or symlink `train.bin` and `val.bin` from `wsd-replication/data/` into `data/` (same tokenized TinyStories), or run `python data/prepare.py`.
@@ -23,6 +23,8 @@ python sweep.py configs/2_main.yaml           # ~11 h: all schedules, three size
 python sweep.py configs/3_seeds.yaml          # ~6.6 h: seeds 1-2 of the M model (noise floor)
 python sweep.py configs/4_lr_transfer.yaml    # ~1.8 h: M model at half and double peak LR
 python fit.py fit                             # fits, predictions, metrics -> analysis/
+python scripts/rq_tables.py                   # the protocol's RQ1-RQ3 answers -> analysis/rq*.csv
+python scripts/make_figures.py                # the paper's figures -> figures/
 ```
 
 Use `--dry_run` on any sweep to see its run list and time. Sweeps skip finished runs, so Ctrl+C and the same command resumes. `checkpoints/` can be deleted once a sweep's branches are done.
@@ -35,5 +37,7 @@ Use `--dry_run` on any sweep to see its run list and time. Sweeps skip finished 
 | `fit.py` | loads runs (stitching branches to their trunk), fits every law per size/LR/seed and fit set, scores held-out runs |
 | `schedules.py` | constant, cosine, linear, WSD (linear / 1−sqrt) and multi-step schedules |
 | `train.py`, `model.py`, `sweep.py` | trainer, GPT and sweep runner from [wsd-replication](https://github.com/Gyakobo/wsd-replication), extended to step-decay branches and three model sizes |
+| `scripts/` | `rq_tables.py` (pass tables, sign tests, horizon, size and peak-LR transfer), `make_figures.py` (Figures 1-3) |
+| `analysis/`, `figures/` | fitted parameters, metrics, RQ tables and figures from the runs in `results/` |
 | `configs/` | the sweeps above and the fit settings (`fit.yaml`) |
 | `tests/` | schedule properties, branch = from-scratch for WSD and step decays, law formulas against brute-force sums, parameter recovery, end-to-end fit |

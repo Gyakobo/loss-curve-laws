@@ -1,0 +1,10 @@
+fit_set,a,b,a_better,n,p_sign_test
+F2,mpl,tissue,12,24,1.0
+F2,mpl_log,tissue,4,24,0.001543879508972168
+F2,mpl,tissue_lam,10,24,0.5412561893463135
+F3,mpl,tissue,14,21,0.18924713134765625
+F3,mpl_log,tissue,14,21,0.18924713134765625
+F3,mpl,tissue_lam,11,21,1.0
+F3s,mpl,tissue,13,21,0.38331031799316406
+F3s,mpl_log,tissue,13,21,0.38331031799316406
+F3s,mpl,tissue_lam,10,21,1.0

@@ -107,3 +107,10 @@ def test_mpl_log_fit_recovers_parameters():
     held = curve(steps=2000, every=20, schedule="step", step_at="0.8", step_factors="0.1")
     held.loss = law.predict(v, held)
     assert laws.metrics(f.predict(held), held)["max_abs"] < 1e-3
+
+
+def test_s1_warmup_at_peak():
+    c = curve(schedule="constant")
+    ramp, peak = laws.s1(c), laws.s1(c, warmup_at_peak=True)
+    # warmup adds W*peak instead of sum (i+1)/W * peak = (W+1)/2 * peak
+    assert np.allclose(peak - ramp, PEAK * (W - (W + 1) / 2))
