@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+title: "loss-curve-laws: code, runs and fits for a pre-registered small-scale test of learning-rate loss-curve laws"
+type: software
+authors:
+  - family-names: Gyakobo
+    given-names: Andrew
+    orcid: "https://orcid.org/0009-0006-6820-0713"
+license: MIT
+version: 1.0.0
+date-released: 2026-12-03
+repository-code: "https://github.com/Gyakobo/loss-curve-laws"
+keywords:
+  - scaling laws
+  - learning-rate schedules
+  - loss-curve prediction
+  - small language models

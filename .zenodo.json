@@ -1,0 +1,26 @@
+{
+  "title": "loss-curve-laws: code, runs and fits for a pre-registered small-scale test of learning-rate loss-curve laws",
+  "upload_type": "software",
+  "description": "<p>Code, configurations, every training run's validation-loss curve, all fitted parameters and the scripts behind every table and figure of the paper \"Do Learning-Rate Loss-Curve Laws Hold at Small Scale? A Pre-Registered Test of Two Laws on 3-25M-Parameter Language Models\". The study fits the learning-rate-annealing law of Tissue et al. (2024) and the multi-power law of Luo et al. (2025) to GPT models with 3M, 11M and 25M non-embedding parameters trained on TinyStories on one consumer GPU, and tests their predictions on unseen schedules, horizons, peak learning rates and model sizes. The pre-registered protocol and its dated change log are in PROTOCOL.md.</p>",
+  "creators": [
+    {
+      "name": "Gyakobo, Andrew",
+      "orcid": "0009-0006-6820-0713"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "scaling laws",
+    "learning-rate schedules",
+    "loss-curve prediction",
+    "warmup-stable-decay",
+    "small language models",
+    "replication",
+    "pre-registration"
+  ],
+  "related_identifiers": [
+    {"identifier": "arXiv:2408.11029", "relation": "references", "scheme": "arxiv"},
+    {"identifier": "arXiv:2503.12811", "relation": "references", "scheme": "arxiv"},
+    {"identifier": "10.5281/zenodo.24734709", "relation": "isDerivedFrom", "scheme": "doi"}
+  ]
+}
