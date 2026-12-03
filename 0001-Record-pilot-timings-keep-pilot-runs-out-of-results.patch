@@ -1,0 +1,94 @@
+From b9395c9908e62e0e54f8c84ea67723d87a383b56 Mon Sep 17 00:00:00 2001
+From: Gyakobo <andygyakobo@gmail.com>
+Date: Wed, 2 Dec 2026 09:05:21 -0500
+Subject: [PATCH] Record pilot timings; keep pilot runs out of results/
+
+Measured s/step on the RTX 3070 Ti: S 0.089, M 0.11, L 0.18. The pilot
+now writes to results_pilot/ so fit.py never mixes it with study runs.
+Step-decay branch matched its from-scratch run exactly on the GPU.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EhDVjV5KNzdQqV1vKAkNxw
+---
+ PROTOCOL.md          | 8 ++++++--
+ README.md            | 9 ++++-----
+ configs/0_pilot.yaml | 6 +++---
+ sweep.py             | 6 +++---
+ 4 files changed, 16 insertions(+), 13 deletions(-)
+
+diff --git a/PROTOCOL.md b/PROTOCOL.md
+index 4f29aa6..a674dc8 100644
+--- a/PROTOCOL.md
++++ b/PROTOCOL.md
+@@ -82,8 +82,12 @@ itself a factor worth reporting.
+ 
+ ## Compute
+ 
+-About 0.1 h pilot, 2 h LR sweep, 10 h main, 6 h seeds, 1.6 h LR transfer: ~20 GPU-hours on the
+-RTX 3070 Ti (S and L per-step times are estimates until the pilot runs).
++Measured in the pilot (s/step incl. evals): S 0.089, M 0.11, L 0.18. About 2 h LR sweep, 11.3 h
++main, 6.6 h seeds, 1.8 h LR transfer: ~22 GPU-hours on the RTX 3070 Ti.
++
++Pilot check (2026-12-02, GPU, bf16): a step-decay run branched off a constant trunk at step 960
++gave the same validation losses at steps 1000-1200 and the same final 200-batch loss
++(2.325741631090641) as the same run from scratch.
+ 
+ ## Changes after data collection
+ 
+diff --git a/README.md b/README.md
+index e268427..c2806a0 100644
+--- a/README.md
++++ b/README.md
+@@ -16,13 +16,12 @@ Data: copy or symlink `train.bin` and `val.bin` from `wsd-replication/data/` int
+ ## Running, in order
+ 
+ ```bash
+-python sweep.py configs/0_pilot.yaml          # ~10 min: per-size timing + step-branch check
+-#   -> update SEC_PER_STEP in sweep.py from the printed minutes
++python sweep.py configs/0_pilot.yaml          # ~10 min: per-size timing + step-branch check (done)
+ python sweep.py configs/1_lr_sweep.yaml       # ~2 h: peak LR for the S and L models
+ python fit.py pick_lr                         # writes s and l into configs/best_lr.yaml
+-python sweep.py configs/2_main.yaml           # ~10 h: all schedules, three sizes, seed 0
+-python sweep.py configs/3_seeds.yaml          # ~6 h: seeds 1-2 of the M model (noise floor)
+-python sweep.py configs/4_lr_transfer.yaml    # ~1.6 h: M model at half and double peak LR
++python sweep.py configs/2_main.yaml           # ~11 h: all schedules, three sizes, seed 0
++python sweep.py configs/3_seeds.yaml          # ~6.6 h: seeds 1-2 of the M model (noise floor)
++python sweep.py configs/4_lr_transfer.yaml    # ~1.8 h: M model at half and double peak LR
+ python fit.py fit                             # fits, predictions, metrics -> analysis/
+ ```
+ 
+diff --git a/configs/0_pilot.yaml b/configs/0_pilot.yaml
+index 3822686..ab7178f 100644
+--- a/configs/0_pilot.yaml
++++ b/configs/0_pilot.yaml
+@@ -1,7 +1,7 @@
+ # Pilot (~10 min): seconds per step and peak memory for each size, and a check that a
+-# step-decay branch equals the same run from scratch (run `python fit.py` nothing yet).
+-# After it, update SEC_PER_STEP in sweep.py from the printed minutes.
+-base: {}
++# step-decay branch equals the same run from scratch. Writes to results_pilot/, so `fit.py`
++# never mixes pilot runs with the study's. After it, update SEC_PER_STEP in sweep.py.
++base: {out_dir: results_pilot, ckpt_dir: checkpoints_pilot}
+ runs:
+ - {n_layer: 4, n_head: 4, n_embd: 256, schedule: constant, steps: 600, lr: 0.001, seed: 99, name: pilot_time_s}
+ - {n_layer: 6, n_head: 6, n_embd: 384, schedule: constant, steps: 600, lr: 0.001, seed: 99, name: pilot_time_m}
+diff --git a/sweep.py b/sweep.py
+index 4b1f61f..3d7c9d8 100644
+--- a/sweep.py
++++ b/sweep.py
+@@ -29,9 +29,9 @@ import yaml
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ BEST_LR_FILE = os.path.join(HERE, "configs", "best_lr.yaml")
+-# seconds per step on the RTX 3070 Ti, batch 32 x 256, incl. evals, by n_embd.
+-# 384 was measured in the WSD study; the others are guesses until configs/0_pilot.yaml has run.
+-SEC_PER_STEP = {256: 0.07, 384: 0.10, 512: 0.17}
++# seconds per step on the RTX 3070 Ti, batch 32 x 256, incl. evals, by n_embd
++# (measured by configs/0_pilot.yaml, 2026-12-02)
++SEC_PER_STEP = {256: 0.089, 384: 0.11, 512: 0.18}
+ 
+ 
+ def load_best_lr():
+-- 
+2.43.0
+
