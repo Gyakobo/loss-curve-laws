@@ -24,6 +24,12 @@ Laws (each fitted on a few runs, then asked to predict runs it never saw):
                G(x) = 1 - (C*x + 1)^-beta,   S_k(t) = sum_{tau=k..t} eta_tau,
                S1(t) = S_1(t),   S_W = sum of the warmup LRs.
 
+  mpl_log  The multi-power law in its beta -> 0 limit, where B and beta are no longer separately
+           identifiable and only their product is: G(x) ~ beta * ln(1 + C*x), so
+               LD(t) = B * sum_{k=1..t} (eta_{k-1} - eta_k) * ln(1 + C * eta_k^-gamma * S_k(t))
+           with B standing for the old B*beta. Added after the seed-0 fits, in which mpl's beta ran
+           to its lower bound (to ~1e-7 with wider bounds) at every model size (PROTOCOL.md, changes).
+
   noanneal Baseline with no annealing term: L(s) = L0 + A * S1(s)^-alpha (tissue with C = 0).
            It cannot tell schedules apart except through the LR area, so it shows how much the
            annealing term of each law is worth.
@@ -127,6 +133,12 @@ class _MPLFeatures:
         x = self.eta_k[None, :] ** (-gamma) * self.S
         G = 1.0 - (C * x + 1.0) ** (-beta)
         return B * (np.where(self.mask, G, 0.0) @ self.d)
+
+    def ld_log(self, B, C, gamma):
+        if self.d.size == 0:
+            return np.zeros_like(self.s1)
+        x = self.eta_k[None, :] ** (-gamma) * self.S
+        return B * (np.where(self.mask, np.log1p(C * x), 0.0) @ self.d)
 
 
 # ---------------------------------------------------------------------------
@@ -240,7 +252,25 @@ class MultiPower(Law):
                 for b in (30.0, 300.0) for cc in (0.5, 5.0) for be in (0.4, 1.0)]
 
 
-LAWS = {cls.name: cls for cls in (NoAnneal, Tissue, TissueLam, MultiPower)}
+class MultiPowerLog(MultiPower):
+    name = "mpl_log"
+    params = ("L0", "A", "alpha", "B", "C", "gamma")
+    log_params = ("A", "alpha", "B", "C", "gamma")
+    bounds = {"L0": (0.0, 10.0), "A": (1e-6, 1e3), "alpha": (1e-3, 3.0), "B": (1e-6, 1e4),
+              "C": (1e-9, 1e4), "gamma": (1e-3, 6.0)}
+
+    def _predict(self, p, f):
+        return (p["L0"] + p["A"] * (f.s1 + f.s_w) ** (-p["alpha"])
+                - f.ld_log(p["B"], p["C"], p["gamma"]))
+
+    def inits(self, curves):
+        lmin = min(c.loss.min() for c in curves)
+        return [dict(L0=lmin - d, A=a, alpha=al, B=b, C=cc, gamma=g)
+                for d in (0.1, 0.5) for a in (0.5, 2.0) for al in (0.3, 0.8)
+                for b in (10.0, 50.0) for cc in (1e-3, 0.1) for g in (0.5, 1.5)]
+
+
+LAWS = {cls.name: cls for cls in (NoAnneal, Tissue, TissueLam, MultiPower, MultiPowerLog)}
 
 
 def make_law(name, **opts):

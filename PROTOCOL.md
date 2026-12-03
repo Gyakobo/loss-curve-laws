@@ -91,4 +91,13 @@ gave the same validation losses at steps 1000-1200 and the same final 200-batch 
 
 ## Changes after data collection
 
-(none yet)
+- 2026-12-03, after the seed-0 main runs. (1) In every size, the fitted MPL ran into its
+  parameter bounds: beta fell to its floor, and with bounds widened by three orders of magnitude
+  it fell to ~1e-7 while B rose to match, B*beta staying near 13 (S), 34 (M) and 39 (L). In that
+  limit only B*beta is identified, and the law becomes
+  `LD = B' * sum (eta_{k-1} - eta_k) * ln(1 + C * eta_k^-gamma * S_k)`. This reparameterised
+  form is added as a fifth law, `mpl_log`, so that no reported fit sits on a bound; `mpl` is
+  still reported. Widening the bounds left the M and L predictions unchanged to 1e-4 nats; S's
+  step-decay error moved from -0.088 to -0.108. (2) The 6k-step constant trunks of the LR sweep
+  have the same seed and data as the first 6k steps of the 24k trunk; they are excluded from
+  scoring as duplicates (`exclude_roles` in configs/fit.yaml). No decision rule changed.

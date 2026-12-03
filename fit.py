@@ -98,7 +98,9 @@ def cmd_fit(a):
     with open(a.config) as f:
         conf = yaml.safe_load(f)
     min_step = int(conf.get("min_step", 1000))
-    runs = load_runs(a.results)
+    exclude = set(conf.get("exclude_roles", []))
+    runs = {k: v for k, v in load_runs(a.results).items()
+            if v["curve"].meta["role"] not in exclude}
     by_group = defaultdict(dict)          # (group, seed) -> role -> curve
     for r in runs.values():
         c = r["curve"]
@@ -121,7 +123,7 @@ def cmd_fit(a):
                 f = laws.fit(law, train, huber_delta=float(conf.get("huber_delta", 0.005)),
                              max_starts=max_starts)
                 scorer = laws.make_law(law_name, **{**law_opts, "bin": 1}) \
-                    if law_name == "mpl" else law          # score with the exact law
+                    if law_name.startswith("mpl") else law  # score with the exact law
                 fits.append(dict(group=group, seed=seed, fit_set=fs_name, law=law_name,
                                  params=f.params, cost=f.cost, n_points=f.n_points,
                                  n_starts=f.n_starts, success=f.success))

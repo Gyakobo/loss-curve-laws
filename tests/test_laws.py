@@ -78,3 +78,32 @@ def test_metrics():
     c = laws.Curve("x", np.ones(10), 1, np.arange(1, 5), np.array([1.0, 2.0, 3.0, 4.0]))
     m = laws.metrics(np.array([1.0, 2.0, 3.0, 5.0]), c)
     assert m["final_err"] == 1.0 and m["max_abs"] == 1.0 and m["mae"] == 0.25
+
+
+def test_mpl_log_equals_formula_and_is_the_beta_limit():
+    c = curve(schedule="step", step_at="0.5,0.75", step_factors="0.3,0.1")
+    B, C, gamma = 30.0, 2.0, 0.6
+    f = laws._MPLFeatures(c)
+    got = f.ld_log(B, C, gamma)
+    eta = np.concatenate([[c.eta[W - 1]], c.eta[W:]])
+    for t, g in zip(c.steps - W, got):
+        ld = sum((eta[k - 1] - eta[k]) * np.log1p(C * eta[k] ** -gamma * eta[k:t + 1].sum())
+                 for k in range(1, t + 1))
+        assert g == pytest.approx(B * ld, rel=1e-10, abs=1e-14)
+    beta = 1e-7                                      # mpl with tiny beta and B/beta -> mpl_log
+    assert np.allclose(f.ld(B / beta, C, beta, gamma), got, rtol=1e-5, atol=1e-9)
+
+
+def test_mpl_log_fit_recovers_parameters():
+    law = laws.make_law("mpl_log", bin=1)
+    truth = dict(L0=1.6, A=0.5, alpha=0.5, B=30.0, C=0.1, gamma=1.0)
+    cs = [curve(steps=2000, every=20, **kw) for kw in
+          (dict(schedule="constant"), dict(schedule="cosine"),
+           dict(schedule="wsd", cooldown_frac=0.2, cooldown_shape="sqrt"))]
+    v = np.array([truth[k] for k in law.params])
+    for c in cs:
+        c.loss = law.predict(v, c)
+    f = laws.fit(law, cs)
+    held = curve(steps=2000, every=20, schedule="step", step_at="0.8", step_factors="0.1")
+    held.loss = law.predict(v, held)
+    assert laws.metrics(f.predict(held), held)["max_abs"] < 1e-3

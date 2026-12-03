@@ -3,6 +3,9 @@ checkpoints*/
 __pycache__/
 .pytest_cache/
 venv/
+*.log
+*.patch
+*:Zone.Identifier
 paper/*.aux
 paper/*.log
 paper/*.out
