@@ -114,3 +114,26 @@ def test_s1_warmup_at_peak():
     ramp, peak = laws.s1(c), laws.s1(c, warmup_at_peak=True)
     # warmup adds W*peak instead of sum (i+1)/W * peak = (W+1)/2 * peak
     assert np.allclose(peak - ramp, PEAK * (W - (W + 1) / 2))
+
+
+def test_relax_fits_its_own_curves():
+    """relax refits curves it generated (constant, cosine, WSD, step) and predicts a held-out one."""
+    import numpy as np
+    import laws
+    from schedules import ScheduleSpec, lr_array
+    specs = {"const": ScheduleSpec(schedule="constant", steps=6000),
+             "cos": ScheduleSpec(schedule="cosine", steps=6000),
+             "wsd": ScheduleSpec(schedule="wsd", steps=6000, cooldown_frac=0.2),
+             "step": ScheduleSpec(schedule="step", steps=6000, step_at="0.8", step_factors="0.1"),
+             "lin": ScheduleSpec(schedule="linear", steps=6000, final_ratio=0.0)}
+    true = dict(L0=1.5, A=1.0, alpha=0.6, K0=0.08, tau0=40.0, K1=0.12, tau1=1500.0, p=1.0)
+    law = laws.Relax()
+    curves = {}
+    for k, sp in specs.items():
+        eta = np.array(lr_array(sp, 1e-3))
+        c = laws.Curve(k, eta, 300, np.arange(500, 6001, 100), np.zeros(56))
+        c.loss = law.predict([true[n] for n in law.params], c)
+        curves[k] = c
+    f = laws.fit(laws.Relax(), [curves[k] for k in ("const", "cos", "wsd", "step")], max_starts=8)
+    err = f.predict(curves["lin"]) - curves["lin"].loss
+    assert np.max(np.abs(err)) < 0.005

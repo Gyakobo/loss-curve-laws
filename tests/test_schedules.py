@@ -69,3 +69,18 @@ def test_lr_array():
 def test_rejects_bad_specs(kw):
     with pytest.raises(ValueError):
         ScheduleSpec(steps=1000, warmup=50, **kw)
+
+
+def test_knots_and_rsqrt():
+    from schedules import ScheduleSpec, branch_start, factor
+    sp = ScheduleSpec(schedule="knots", steps=12000, knots="0.4:1,0.4:0.3,0.55:0.3,0.6:1,0.8:1,1:0")
+    assert branch_start(sp) == 4800
+    assert all(factor(i, sp) == 1.0 for i in range(300, 4800))
+    assert factor(4800, sp) == 0.3 and factor(6599, sp) == 0.3
+    assert abs(factor(6900, sp) - 0.65) < 1e-9 and factor(7200, sp) == 1.0
+    assert factor(9599, sp) == 1.0 and abs(factor(10800, sp) - 0.5) < 1e-9
+    lin10 = ScheduleSpec(schedule="knots", steps=12000, knots="0.8:1,1:0.1")
+    assert branch_start(lin10) == 9600 and factor(9600, lin10) == 1.0
+    assert abs(factor(11999, lin10) - 0.1) < 1e-3
+    rs = ScheduleSpec(schedule="rsqrt", steps=12000)
+    assert factor(299, rs) == 1.0 and abs(factor(1199, rs) - 0.5) < 1e-12

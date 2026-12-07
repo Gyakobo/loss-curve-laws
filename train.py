@@ -43,7 +43,7 @@ from schedules import BRANCHABLE, ScheduleSpec, branch_start, factor
 @dataclass
 class TrainConfig:
     # --- schedule (see schedules.py) ---
-    schedule: str = "cosine"        # constant | cosine | linear | wsd | step
+    schedule: str = "cosine"        # constant | cosine | linear | wsd | step | knots | rsqrt
     steps: int = 12000
     lr: float = 6e-4                # peak learning rate
     warmup: int = 300
@@ -52,6 +52,8 @@ class TrainConfig:
     cooldown_shape: str = "sqrt"    # wsd: linear | sqrt
     step_at: str = ""               # step: fractions of the run where the LR drops, e.g. "0.6,0.8"
     step_factors: str = ""          # step: LR multiplier from each drop on, e.g. "0.3,0.1"
+    knots: str = ""                 # knots: piecewise-linear multiplier, "frac:mult,..." (schedules.py)
+    knots_tag: str = ""             # knots: short name used in the run name, e.g. "rewarm"
     trunk: str = ""                 # wsd, step: name of a constant-LR trunk run to branch from
     save_at: str = ""               # comma-separated steps at which to save checkpoints
     # --- optimizer (AdamW, same as Hägele et al.) ---
@@ -76,6 +78,7 @@ class TrainConfig:
     dtype: str = "bf16"             # bf16 (experiments) | fp32 (tests)
     device: str = "cuda" if torch.cuda.is_available() else "cpu"
     data_dir: str = "data"
+    data_tag: str = ""              # "" = TinyStories; otherwise added to the run name, e.g. "fwe"
     out_dir: str = "results"
     ckpt_dir: str = "checkpoints"
     name: str = ""
@@ -85,7 +88,7 @@ class TrainConfig:
         return ScheduleSpec(schedule=self.schedule, steps=self.steps, warmup=self.warmup,
                             final_ratio=self.final_ratio, cooldown_frac=self.cooldown_frac,
                             cooldown_shape=self.cooldown_shape, step_at=self.step_at,
-                            step_factors=self.step_factors)
+                            step_factors=self.step_factors, knots=self.knots)
 
     def run_name(self):
         if self.name:
@@ -94,6 +97,12 @@ class TrainConfig:
             n = f"{self.schedule}{'' if self.final_ratio == 0.1 else f'_to{self.final_ratio:g}'}"
         elif self.schedule == "constant":
             n = "constant"
+        elif self.schedule == "rsqrt":
+            n = "rsqrt"
+        elif self.schedule == "knots":
+            if not self.knots_tag:
+                raise ValueError("a knots run needs --knots_tag")
+            n = f"knots-{self.knots_tag}" + ("_branch" if self.trunk else "")
         elif self.schedule == "step":
             n = f"step{self.step_at.replace(',', '-')}x{self.step_factors.replace(',', '-')}"
             if self.trunk:
@@ -107,6 +116,8 @@ class TrainConfig:
             n += f"_L{self.n_layer}d{self.n_embd}"
         if self.batch_size != 32:
             n += f"_bs{self.batch_size}"
+        if self.data_tag:
+            n += f"_{self.data_tag}"
         return f"{n}_s{self.seed}"
 
 

@@ -30,6 +30,15 @@ Laws (each fitted on a few runs, then asked to predict runs it never saw):
            with B standing for the old B*beta. Added after the seed-0 fits, in which mpl's beta ran
            to its lower bound (to ~1e-7 with wider bounds) at every model size (PROTOCOL.md, changes).
 
+  relax    Added in the extension (PROTOCOL.md, "Extension"), designed on the seed-0 TinyStories
+           runs after both laws above overestimated the gain from an abrupt LR drop. The loss is a
+           progress term plus a "noise floor" that follows a smoothed copy of the LR:
+               L(s) = L0 + A * S1(s)^-alpha + sum_j K_j * e_j(s)
+               e_j(s) = exponential moving average, time constant tau_j steps, of (eta / peak)^p
+           with two components (one fast, one slow). A drop lowers the floor over tau_j steps
+           instead of at once or in proportion to the LR area, and the floor can rise again
+           when the LR does (re-warmup). Parameters: L0, A, alpha, K0, tau0, K1, tau1, p.
+
   noanneal Baseline with no annealing term: L(s) = L0 + A * S1(s)^-alpha (tissue with C = 0).
            It cannot tell schedules apart except through the LR area, so it shows how much the
            annealing term of each law is worth.
@@ -279,7 +288,41 @@ class MultiPowerLog(MultiPower):
                 for b in (10.0, 50.0) for cc in (1e-3, 0.1) for g in (0.5, 1.5)]
 
 
-LAWS = {cls.name: cls for cls in (NoAnneal, Tissue, TissueLam, MultiPower, MultiPowerLog)}
+class Relax(Law):
+    name = "relax"
+    params = ("L0", "A", "alpha", "K0", "tau0", "K1", "tau1", "p")
+    log_params = ("A", "alpha", "K0", "tau0", "K1", "tau1", "p")
+    bounds = {"L0": (0.0, 10.0), "A": (1e-6, 1e3), "alpha": (1e-3, 3.0), "K0": (1e-4, 10.0),
+              "tau0": (1.0, 1e5), "K1": (1e-4, 10.0), "tau1": (1.0, 1e5), "p": (0.05, 3.0)}
+
+    def __init__(self, warmup_at_peak=True, **opts):
+        super().__init__(warmup_at_peak=warmup_at_peak, **opts)
+
+    def _features(self, c):
+        return {"s1": s1(c, self.opts["warmup_at_peak"]), "x": c.eta / c.eta.max(),
+                "steps": c.steps}
+
+    @staticmethod
+    def ema(x, tau, steps):
+        """e[s] after s updates: e <- e + (1 - a) * (x_i - e), a = exp(-1/tau), e = 0 at s = 0."""
+        a = np.exp(-1.0 / tau)
+        e = lfilter([1.0 - a], [1.0, -a], x)
+        return np.concatenate([[0.0], e])[steps]
+
+    def _predict(self, p, f):
+        xp = f["x"] ** p["p"]
+        return (p["L0"] + p["A"] * f["s1"] ** (-p["alpha"])
+                + p["K0"] * self.ema(xp, p["tau0"], f["steps"])
+                + p["K1"] * self.ema(xp, p["tau1"], f["steps"]))
+
+    def inits(self, curves):
+        lmin = min(c.loss.min() for c in curves)
+        return [dict(L0=lmin - d, A=a, alpha=al, K0=k, tau0=50.0, K1=k, tau1=2000.0, p=pp)
+                for d in (0.05, 0.3) for a in (0.5, 2.0) for al in (0.3, 0.8)
+                for k in (0.05, 0.2) for pp in (0.5, 1.0)]
+
+
+LAWS = {cls.name: cls for cls in (NoAnneal, Tissue, TissueLam, MultiPower, MultiPowerLog, Relax)}
 
 
 def make_law(name, **opts):

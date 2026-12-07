@@ -109,3 +109,74 @@ gave the same validation losses at steps 1000-1200 and the same final 200-batch 
   F2 and F3 stay the pre-registered sets. (5) Both papers state their laws for a fixed peak LR
   (Tissue et al. Sec. 3.3: same "max learning rate"; Luo et al.: warmup peak "carefully picked"
   in advance), so RQ3(b) is reported as outside both papers' stated scope.
+
+## Extension (written 2026-12-07, before any extension run)
+
+The first version (Zenodo 10.5281/zenodo.24793193, v1.0.0) is final and unchanged; everything
+below is new and is fixed here before any of its runs exists. Its aims: test the two laws, and
+one new candidate, on data that played no part in choosing anything.
+
+### What was looked at before writing this
+
+Only the v1.0.0 runs (TinyStories, S/M/L seed 0). In them both laws overestimate the gain
+from an abrupt LR drop. The residual time course on the ×0.1 step run shows two different
+failures: Tissue's momentum term reacts too slowly (prediction 0.06–0.09 nats too high 100
+steps after the drop) and then overshoots (0.04–0.06 too low at the end); the MPL predicts
+too large a drop at once and stays too low (0.03–0.13). The measured loss falls ~0.08 nats in
+the first 100 steps and then keeps falling slowly for the remaining ~2000.
+
+### New candidate law: `relax` (laws.py)
+
+    L(s) = L0 + A·S1(s)^-α + K0·e0(s) + K1·e1(s)
+    e_j  = exponential moving average of (η/η_peak)^p with time constant τ_j steps
+
+A progress term plus a noise floor that tracks a smoothed LR at two speeds. It was chosen
+among a few forms tried on the seed-0 v1.0.0 runs (one time constant; two; with and without
+the exponent p), so on those runs it is *not* a prediction, and is reported as exploratory
+there. On the fit set F3 it reached final-loss errors within 0.041 nats on every unseen 12k
+run of every size, against 0.061 (tissue) and 0.063 (mpl_log). Its test is the new data below.
+
+### New fit set F4
+
+F3 plus the ×0.1 step at 80 % (`step0.8x0.1@12000`): constant, cosine, a WSD cooldown and an
+abrupt drop, i.e. each kind of LR change once. F2, F3 and F3s are kept.
+
+### New runs (configs/5_* to 9_*, written by scripts/make_extension_configs.py)
+
+- **E1, new schedules (TinyStories, S/M/L seed 0, M seeds 1–2).** Five held-out 12k
+  schedules: a smaller drop (×0.3 at 80 %), a three-step staircase (×0.5/0.25/0.125 at
+  40/60/80 %), a re-warmup (×0.3 at 40 %, back to peak over 55–60 %, then linear to 0 over the
+  last 20 %), WSD to 10 % instead of 0 (linear over the last 20 %), and inverse-square-root
+  decay from scratch. Both laws' formulas accept a rising LR; neither paper tested one.
+- **E2, second dataset.** FineWeb-Edu, sample-10BT (data/prepare_fwe.py; first ~5M tokens
+  validation, next ~300M training), same tokenizer, model code and training settings. S and M,
+  seed 0, the whole v1.0.0 design plus E1's schedules (configs/6_fwe_main.yaml); M seeds 1–2
+  on a 12k trunk for the noise floor (7_fwe_seeds.yaml). Peak LRs are TinyStories' (no new
+  sweep); a run that diverges is reported as such, not rerun.
+- **E3, fourth size XL = 10 layers × 640 (~49M non-embedding parameters).** Peak LR picked from
+  {6e-4, 1.2e-3} by a 6k-step WSD run each (8_xl_lr.yaml, `python fit.py pick_lr`), then the
+  24k trunk and every 12k role, v1.0.0's and E1's (9_xl_main.yaml); no 6k/24k horizon runs.
+
+### Decision rules (same pass bar as RQ1)
+
+A prediction passes if its final-step |error| ≤ max(0.01, 2·sd_seed), sd_seed per role from
+the M seeds of the same dataset; XL and S use M's sd of their dataset. "Unseen" = every 12k
+run outside the fit set.
+
+- **RQ5 (new schedules).** Pass counts of each law × fit set (F3, F4) on E1's five schedules,
+  per size, both datasets.
+- **RQ6 (new data).** The v1.0.0 RQ1 headline rule (≥ 80 % of unseen 12k runs pass at every
+  size, with F3), applied to FineWeb-Edu S/M and to XL. Also with F4.
+- **RQ7 (scale trend).** Median |final error| per law (F3, F4) against non-embedding
+  parameters over S, M, L, XL on TinyStories: does it fall with size? Spearman ρ over the
+  four sizes, reported descriptively (n = 4).
+- **RQ8 (the candidate).** Confirmatory only on data `relax` was not chosen on (E1 on every
+  size, all of E2, all of E3): is relax's |final error| lower than tissue's, and lower than
+  mpl_log's, on more runs than not? Two-sided sign tests, α = 0.05, F3 and F4 separately, no
+  correction (four tests, reported as such). `relax` "holds" if it meets the RQ1 headline rule
+  on this data. A loss is reported with the same weight as a win.
+
+### Compute
+
+~33 GPU-hours on the RTX 3070 Ti (dry-run estimates; XL's 0.40 s/step is a guess until its
+first run): E1 5.2 h, E2 7.7 h + 5.9 h, E3 1.6 h + 12.1 h.

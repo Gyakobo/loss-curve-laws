@@ -1,0 +1,34 @@
+# Extension, part 1, if the original trunk checkpoints are gone: 9600-step trunks first.
+# (fit.yaml excludes their role, constant@9600, as a duplicate of the 24k trunk.)
+base: {}
+runs:
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, schedule: constant, steps: 9600, save_at: '4800,9600'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: step, step_at: '0.8', step_factors: '0.3'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: step, step_at: '0.4,0.6,0.8', step_factors: '0.5,0.25,0.125'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: knots, knots_tag: rewarm, knots: '0.4:1,0.4:0.3,0.55:0.3,0.6:1,0.8:1,1:0'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: knots, knots_tag: lin10, knots: '0.8:1,1:0.1'}
+- {n_layer: 4, n_head: 4, n_embd: 256, lr: BEST_S, seed: 0, steps: 12000, schedule: rsqrt}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, schedule: constant, steps: 9600, save_at: '4800,9600'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: step, step_at: '0.8', step_factors: '0.3'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: step, step_at: '0.4,0.6,0.8', step_factors: '0.5,0.25,0.125'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: knots, knots_tag: rewarm, knots: '0.4:1,0.4:0.3,0.55:0.3,0.6:1,0.8:1,1:0'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: knots, knots_tag: lin10, knots: '0.8:1,1:0.1'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 0, steps: 12000, schedule: rsqrt}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 1, schedule: constant, steps: 9600, save_at: '4800,9600'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 1, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: step, step_at: '0.8', step_factors: '0.3'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 1, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: step, step_at: '0.4,0.6,0.8', step_factors: '0.5,0.25,0.125'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 1, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: knots, knots_tag: rewarm, knots: '0.4:1,0.4:0.3,0.55:0.3,0.6:1,0.8:1,1:0'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 1, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: knots, knots_tag: lin10, knots: '0.8:1,1:0.1'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 1, steps: 12000, schedule: rsqrt}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 2, schedule: constant, steps: 9600, save_at: '4800,9600'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 2, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: step, step_at: '0.8', step_factors: '0.3'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 2, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: step, step_at: '0.4,0.6,0.8', step_factors: '0.5,0.25,0.125'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 2, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: knots, knots_tag: rewarm, knots: '0.4:1,0.4:0.3,0.55:0.3,0.6:1,0.8:1,1:0'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 2, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: knots, knots_tag: lin10, knots: '0.8:1,1:0.1'}
+- {n_layer: 6, n_head: 6, n_embd: 384, lr: BEST_M, seed: 2, steps: 12000, schedule: rsqrt}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, schedule: constant, steps: 9600, save_at: '4800,9600'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: step, step_at: '0.8', step_factors: '0.3'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: step, step_at: '0.4,0.6,0.8', step_factors: '0.5,0.25,0.125'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: knots, knots_tag: rewarm, knots: '0.4:1,0.4:0.3,0.55:0.3,0.6:1,0.8:1,1:0'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, steps: 12000, trunk: 'constant_lr{lr:g}_steps9600{size_tag}_s{seed}', schedule: knots, knots_tag: lin10, knots: '0.8:1,1:0.1'}
+- {n_layer: 8, n_head: 8, n_embd: 512, micro_batch: 8, lr: BEST_L, seed: 0, steps: 12000, schedule: rsqrt}

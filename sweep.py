@@ -31,7 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BEST_LR_FILE = os.path.join(HERE, "configs", "best_lr.yaml")
 # seconds per step on the RTX 3070 Ti, batch 32 x 256, incl. evals, by n_embd
 # (measured by configs/0_pilot.yaml, 2026-12-02)
-SEC_PER_STEP = {256: 0.089, 384: 0.11, 512: 0.18}
+SEC_PER_STEP = {256: 0.089, 384: 0.11, 512: 0.18, 640: 0.40}   # 640: estimate, not measured
 
 
 def load_best_lr():
@@ -51,7 +51,9 @@ def defaults():
 def size_tag(run):
     d = defaults()
     arch = tuple(int(run.get(k, d[k])) for k in ("n_layer", "n_head", "n_embd"))
-    return "" if arch == (6, 6, 384) else f"_L{arch[0]}d{arch[2]}"
+    tag = "" if arch == (6, 6, 384) else f"_L{arch[0]}d{arch[2]}"
+    data = run.get("data_tag", d["data_tag"])
+    return tag + (f"_{data}" if data else "")
 
 
 def resolve(run, best):
@@ -92,7 +94,7 @@ def steps_trained(run):
         spec = ScheduleSpec(schedule=d["schedule"], steps=steps, warmup=int(d["warmup"]),
                             cooldown_frac=float(d["cooldown_frac"]),
                             cooldown_shape=d["cooldown_shape"], step_at=str(d["step_at"]),
-                            step_factors=str(d["step_factors"]))
+                            step_factors=str(d["step_factors"]), knots=str(d["knots"]))
         return steps - branch_start(spec)
     return steps
 

@@ -27,6 +27,19 @@ python scripts/rq_tables.py                   # the protocol's RQ1-RQ3 answers -
 python scripts/make_figures.py                # the paper's figures -> figures/
 ```
 
+### Extension (PROTOCOL.md, "Extension"; configs written by `scripts/make_extension_configs.py`)
+
+```bash
+ls checkpoints/                               # trunk checkpoints still there? if not, use the _retrunk file
+python sweep.py configs/5_new_schedules.yaml  # ~5 h: five new schedules, TinyStories, S/M/L (+ M seeds 1-2)
+python data/prepare_fwe.py                    # ~1-2 h: FineWeb-Edu slice -> data/fwe/
+python sweep.py configs/6_fwe_main.yaml       # ~8 h: FineWeb-Edu, S and M, seed 0
+python sweep.py configs/7_fwe_seeds.yaml      # ~6 h: FineWeb-Edu, M seeds 1-2
+python sweep.py configs/8_xl_lr.yaml          # ~1.6 h: XL (10 x 640) peak-LR check
+python fit.py pick_lr                         # adds xl to configs/best_lr.yaml
+python sweep.py configs/9_xl_main.yaml        # ~12 h: XL, every 12k schedule
+```
+
 Use `--dry_run` on any sweep to see its run list and time. Sweeps skip finished runs, so Ctrl+C and the same command resumes. `checkpoints/` can be deleted once a sweep's branches are done.
 
 ## Files

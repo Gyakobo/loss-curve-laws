@@ -1,0 +1,8 @@
+# Extension, part 4a: XL (10 x 640) peak LR, 6k-step WSD at 6e-4 and 1.2e-3;
+# `python fit.py pick_lr` then writes xl to configs/best_lr.yaml.
+base: {}
+runs:
+- {n_layer: 10, n_head: 10, n_embd: 640, micro_batch: 8, lr: 0.0006, seed: 0, schedule: constant, steps: 6000, save_at: '4800'}
+- {n_layer: 10, n_head: 10, n_embd: 640, micro_batch: 8, lr: 0.0012, seed: 0, schedule: constant, steps: 6000, save_at: '4800'}
+- {n_layer: 10, n_head: 10, n_embd: 640, micro_batch: 8, lr: 0.0006, seed: 0, schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2, steps: 6000, trunk: 'constant_lr{lr:g}_steps6000{size_tag}_s{seed}'}
+- {n_layer: 10, n_head: 10, n_embd: 640, micro_batch: 8, lr: 0.0012, seed: 0, schedule: wsd, cooldown_shape: sqrt, cooldown_frac: 0.2, steps: 6000, trunk: 'constant_lr{lr:g}_steps6000{size_tag}_s{seed}'}

@@ -2,13 +2,14 @@
 min_step: 1000          # fit and score only steps >= 1000 (the first ~8% is a different regime)
 huber_delta: 0.005      # nats; residuals larger than this count linearly
 # LR-sweep trunks: same seed and data as the 24k trunk's first 6k steps, so duplicates of it
-exclude_roles: ["constant@6000"]
+exclude_roles: ["constant@6000", "constant@9600"]   # 9600: extension re-trunks
 laws:
   noanneal: {}
   tissue: {lam: 0.999}            # Tissue et al.'s default momentum decay
   tissue_lam: {max_starts: 12}    # same law, lambda fitted
   mpl: {bin: 10, max_starts: 16}  # fitted with 10-step binning, always scored exactly
   mpl_log: {bin: 10, max_starts: 16}  # mpl's beta -> 0 limit (added after seed-0 fits, see PROTOCOL.md)
+  relax: {max_starts: 16}         # extension: smoothed-LR noise floor (PROTOCOL.md, Extension)
 fit_sets:
   # F2: Tissue et al.'s recipe -- one constant and one cosine run
   F2: ["constant@24000:12000", "cosine@12000"]
@@ -17,3 +18,5 @@ fit_sets:
   # F3s: the MPL paper's own recipe -- constant, cosine and a two-stage (step) run
   #      (added after seed-0 fits; see PROTOCOL.md)
   F3s: ["constant@24000:12000", "cosine@12000", "step0.8x0.1@12000"]
+  # F4: F3 plus the abrupt drop (extension, PROTOCOL.md): every kind of LR change once
+  F4: ["constant@24000:12000", "cosine@12000", "wsd_sqrt0.2@12000", "step0.8x0.1@12000"]

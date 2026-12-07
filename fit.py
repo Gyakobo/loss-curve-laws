@@ -52,7 +52,8 @@ def role_of(summary):
 
 
 def group_of(cfg):
-    return f"L{cfg['n_layer']}d{cfg['n_embd']}_lr{cfg['lr']:g}"
+    data = cfg.get("data_tag") or ""
+    return f"L{cfg['n_layer']}d{cfg['n_embd']}_lr{cfg['lr']:g}" + (f"_{data}" if data else "")
 
 
 def load_runs(results_dir):
@@ -174,12 +175,13 @@ def noise_rows(runs):
 def cmd_pick_lr(a):
     """Per model size, the peak LR whose WSD branch reached the lowest final loss in the sweep."""
     best = {}
-    sizes = {"256": "s", "384": "m", "512": "l"}
+    sizes = {"256": "s", "384": "m", "512": "l", "640": "xl"}
     for p in glob.glob(os.path.join(a.results, "*.json")):
         with open(p) as f:
             s = json.load(f)
         cfg = s["config"]
-        if s.get("diverged") or cfg["schedule"] != "wsd" or cfg["steps"] != a.sweep_steps:
+        if (s.get("diverged") or cfg["schedule"] != "wsd" or cfg["steps"] != a.sweep_steps
+                or cfg.get("data_tag")):
             continue
         key = sizes.get(str(cfg["n_embd"]), f"d{cfg['n_embd']}")
         loss = s["final_val_loss_big"]
