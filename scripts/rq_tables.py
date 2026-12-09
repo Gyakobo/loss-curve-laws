@@ -21,6 +21,10 @@ import laws  # noqa: E402
 SIZE = {"L4d256_lr0.0024": "S", "L6d384_lr0.0012": "M", "L8d512_lr0.0012": "L"}
 LAWS = ["tissue", "tissue_lam", "mpl", "mpl_log"]
 M_GROUP = "L6d384_lr0.0012"
+# the extension's runs and fit set are left out here, so these tables stay those of v1.0.0;
+# the extension's questions are answered by scripts/rq_extension.py
+EXT_ROLES = {"step0.8x0.3@12000", "step0.4-0.6-0.8x0.5-0.25-0.125@12000", "knots-rewarm@12000",
+             "knots-lin10@12000", "rsqrt@12000"}
 
 
 def main(argv=None):
@@ -34,7 +38,7 @@ def main(argv=None):
     bar = lambda role: max(0.01, 2 * noise.get(role, 0.0))  # noqa: E731
     m = pd.read_csv(out("metrics.csv"))
     m["size"] = m.group.map(SIZE)
-    m = m[m["size"].notna()].copy()
+    m = m[m["size"].notna() & ~m.role.isin(EXT_ROLES) & (m.fit_set != "F4")].copy()
     m["passes"] = [abs(e) <= bar(r) for e, r in zip(m.final_err, m.role)]
     print("seed SD of final loss, M model:\n", noise.round(4).to_string())
 

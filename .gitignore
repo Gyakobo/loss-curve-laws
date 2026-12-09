@@ -13,3 +13,4 @@ paper/*.bbl
 # results/, analysis/ and configs/best_lr.yaml ARE tracked: they are the study's data
 # regenerable and large (12 MB): `python fit.py fit` rewrites it
 analysis/predictions.csv
+data/fwe/
