@@ -1,7 +1,7 @@
 {
   "title": "loss-curve-laws: code, runs and fits for a pre-registered small-scale test of learning-rate loss-curve laws",
   "upload_type": "software",
-  "description": "<p>Code, configurations, every training run's validation-loss curve, all fitted parameters and the scripts behind every table and figure of the paper \"Do Learning-Rate Loss-Curve Laws Hold at Small Scale? A Pre-Registered Test of Two Laws on 3-25M-Parameter Language Models\". The study fits the learning-rate-annealing law of Tissue et al. (2024) and the multi-power law of Luo et al. (2025) to GPT models with 3M, 11M and 25M non-embedding parameters trained on TinyStories on one consumer GPU, and tests their predictions on unseen schedules, horizons, peak learning rates and model sizes. The pre-registered protocol and its dated change log are in PROTOCOL.md.</p>",
+  "description": "<p>Code, configurations, every training run's validation-loss curve, all fitted parameters and the scripts behind every table and figure of the paper \"Do Learning-Rate Loss-Curve Laws Hold at Small Scale? A Pre-Registered Test on 3-49M-Parameter Language Models across Two Datasets\". The study fits the learning-rate-annealing law of Tissue et al. (2024), the multi-power law of Luo et al. (2025) and a two-timescale candidate law to GPT models with 3M-49M non-embedding parameters trained on TinyStories and FineWeb-Edu on one consumer GPU (197 runs), and tests their predictions on unseen schedules, horizons, peak learning rates, model sizes and datasets. Release v2.0.0 adds the pre-registered extension (new schedules, FineWeb-Edu, a fourth model size, fit set F4, the relax law) to v1.0.0. The protocols and their dated change log are in PROTOCOL.md.</p>",
   "creators": [
     {
       "name": "Gyakobo, Andrew",
@@ -19,8 +19,20 @@
     "pre-registration"
   ],
   "related_identifiers": [
-    {"identifier": "arXiv:2408.11029", "relation": "references", "scheme": "arxiv"},
-    {"identifier": "arXiv:2503.12811", "relation": "references", "scheme": "arxiv"},
-    {"identifier": "10.5281/zenodo.24734709", "relation": "isDerivedFrom", "scheme": "doi"}
+    {
+      "identifier": "arXiv:2408.11029",
+      "relation": "references",
+      "scheme": "arxiv"
+    },
+    {
+      "identifier": "arXiv:2503.12811",
+      "relation": "references",
+      "scheme": "arxiv"
+    },
+    {
+      "identifier": "10.5281/zenodo.24734709",
+      "relation": "isDerivedFrom",
+      "scheme": "doi"
+    }
   ]
 }

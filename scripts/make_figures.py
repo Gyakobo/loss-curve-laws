@@ -1,5 +1,5 @@
 """
-Draw the paper's three figures from `python fit.py fit` output.
+Draw the paper's five figures from `python fit.py fit` output.
 
     python scripts/make_figures.py                # reads analysis/, results/; writes figures/*.png
 
@@ -25,7 +25,7 @@ plt.rcParams.update({"font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9, "
                      "axes.spines.right": False, "axes.titlelocation": "left", "legend.frameon": False,
                      "savefig.dpi": 400, "savefig.bbox": "tight", "xtick.direction": "out",
                      "ytick.direction": "out"})
-BLUE, RED = "#4C72B0", "#C44E52"
+BLUE, RED, GREEN = "#4C72B0", "#C44E52", "#55A868"
 M_GROUP = "L6d384_lr0.0012"
 
 
@@ -44,7 +44,7 @@ def fig1(pr, path):
         d = P[P.role == role]
         o = d[(d.law == "mpl") & (d.fit_set == "F3")]
         ax.plot(o.step / 1000, o.observed, "o", ms=2.0, color="0.15", zorder=3)
-        for ln, col in (("tissue", BLUE), ("mpl", RED)):
+        for ln, col in (("tissue", BLUE), ("mpl", RED), ("relax", GREEN)):
             q = d[(d.law == ln) & (d.fit_set == "F3")]
             ax.plot(q.step / 1000, q.predicted, "-", lw=1.4, color=col)
         if role.startswith("step0.6"):
@@ -59,10 +59,12 @@ def fig1(pr, path):
     for ax, s in zip(axs, "abc"):
         letter(ax, s)
     handles = [Line2D([], [], marker="o", ls="none", ms=3, color="0.15"), Line2D([], [], color=BLUE, lw=1.4),
-               Line2D([], [], color=RED, lw=1.4), Line2D([], [], color=RED, lw=1.4, ls="--")]
-    fig.legend(handles, ["observed", "Tissue et al.", "Multi-power law", "Multi-power law, fitted with a step run"],
-               loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.06))
-    fig.tight_layout(rect=(0, 0.06, 1, 1), w_pad=1.6)
+               Line2D([], [], color=RED, lw=1.4), Line2D([], [], color=RED, lw=1.4, ls="--"),
+               Line2D([], [], color=GREEN, lw=1.4)]
+    fig.legend(handles, ["observed", "Tissue et al.", "Multi-power law", "Multi-power law, fitted with a step run",
+                         "relax (designed on these runs)"],
+               loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.12))
+    fig.tight_layout(rect=(0, 0.1, 1, 1), w_pad=1.6)
     fig.savefig(path)
     plt.close(fig)
 
@@ -127,6 +129,70 @@ def fig3(results, path):
     plt.close(fig)
 
 
+EXT_GROUPS = [("L4d256_lr0.0024", "TinyStories S"), ("L6d384_lr0.0012", "TinyStories M"),
+              ("L8d512_lr0.0012", "TinyStories L"), ("L10d640_lr0.0006", "TinyStories XL"),
+              ("L4d256_lr0.0024_fwe", "FineWeb-Edu S"), ("L6d384_lr0.0012_fwe", "FineWeb-Edu M")]
+EXT_ROLES = {"step0.8x0.3@12000", "step0.4-0.6-0.8x0.5-0.25-0.125@12000", "knots-rewarm@12000",
+             "knots-lin10@12000", "rsqrt@12000"}
+
+
+def fig4(m, path):
+    """Final-step error on the confirmatory runs (new schedules; all of XL and FineWeb-Edu), seed 0."""
+    names = dict(EXT_GROUPS)
+    u = m[m.group.isin(names) & (m.seed == 0) & (m.scope == "unseen") & m.role.str.endswith("@12000")]
+    new_data = u.group.str.endswith("_fwe") | u.group.str.startswith("L10")
+    u = u[new_data | u.role.isin(EXT_ROLES)]
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.0), sharey=True, gridspec_kw={"wspace": 0.06})
+    y = np.arange(len(EXT_GROUPS))
+    for ax, fs in zip(axs, ("F3", "F4")):
+        ax.axvspan(-0.01, 0.01, color="0.9", zorder=0)
+        ax.axvline(0, color="0.6", lw=0.6, zorder=0)
+        for ln, off, col, lab in [("tissue", -0.22, BLUE, "Tissue et al."), ("mpl_log", 0.0, RED, "Multi-power law"),
+                                  ("relax", 0.22, GREEN, "relax")]:
+            q = u[(u.fit_set == fs) & (u.law == ln)]
+            yy = q.group.map({g: i for i, (g, _) in enumerate(EXT_GROUPS)}) + off
+            rs = q.role == "rsqrt@12000"
+            ax.plot(q.final_err[~rs], yy[~rs], "o", ms=3, color=col, alpha=0.75, ls="none", label=lab)
+            ax.plot(q.final_err[rs], yy[rs], "o", ms=4, mfc="none", mec=col, mew=1.0, ls="none")
+        ax.set_title({"F3": "Fit set F3 (constant, cosine, WSD)", "F4": "Fit set F4 (F3 + abrupt step)"}[fs])
+        ax.set_xlabel("Final-loss error (nats)")
+        ax.set_xlim(-0.08, 0.12)
+    axs[0].set_yticks(y, [n for _, n in EXT_GROUPS])
+    axs[0].invert_yaxis()
+    h, lab = axs[0].get_legend_handles_labels()
+    h.append(Line2D([], [], marker="o", ms=4, mfc="none", mec="0.3", ls="none"))
+    lab.append("inverse-sqrt schedule")
+    for ax, s_ in zip(axs, "ab"):
+        letter(ax, s_)
+    fig.subplots_adjust(left=0.17, right=0.99, top=0.9, bottom=0.25, wspace=0.06)
+    fig.legend(h, lab, loc="lower center", ncol=4, bbox_to_anchor=(0.55, 0.0))
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def fig5(pr, path):
+    """The inverse-sqrt run, M model, both datasets; F4 fits."""
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.7))
+    for ax, (g, title) in zip(axs, [("L6d384_lr0.0012", "TinyStories, M"), ("L6d384_lr0.0012_fwe", "FineWeb-Edu, M")]):
+        d = pr[(pr.group == g) & (pr.seed == 0) & (pr.role == "rsqrt@12000") & (pr.fit_set == "F4")]
+        o = d[d.law == "tissue"]
+        ax.plot(o.step / 1000, o.observed, "o", ms=2.0, color="0.15", zorder=3, label="observed")
+        for ln, col, lab in (("tissue", BLUE, "Tissue et al."), ("mpl_log", RED, "Multi-power law"),
+                             ("relax", GREEN, "relax")):
+            q = d[d.law == ln]
+            ax.plot(q.step / 1000, q.predicted, "-", lw=1.4, color=col, label=lab)
+        ax.set_title(title)
+        ax.set_xlabel("Step (thousands)")
+        ax.margins(0.04)
+    axs[0].set_ylabel("Validation loss (nats)")
+    axs[1].legend(loc="upper right")
+    for ax, s_ in zip(axs, "ab"):
+        letter(ax, s_)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--analysis", default="analysis")
@@ -138,6 +204,8 @@ def main(argv=None):
     fig1(pr, os.path.join(a.out, "fig1_step_vs_wsd.png"))
     fig2(pd.read_csv(os.path.join(a.analysis, "metrics.csv")), os.path.join(a.out, "fig2_final_errors.png"))
     fig3(a.results, os.path.join(a.out, "fig3_peak_lr.png"))
+    fig4(pd.read_csv(os.path.join(a.analysis, "metrics.csv")), os.path.join(a.out, "fig4_new_data.png"))
+    fig5(pr, os.path.join(a.out, "fig5_rsqrt.png"))
     print("figures ->", a.out)
 
 
