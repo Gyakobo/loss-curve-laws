@@ -1,0 +1,10 @@
+Data license
+
+The data in this repository -- results/, results_pilot/, analysis/ and figures/ (every run's
+configuration, loss curve and summary, every fit and scored prediction, and the figures) -- are
+licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Copyright (c) 2026 Andrew Gyakobo
+
+The code is licensed separately under the MIT License (see LICENSE).

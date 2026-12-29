@@ -54,3 +54,7 @@ Use `--dry_run` on any sweep to see its run list and time. Sweeps skip finished 
 | `analysis/`, `figures/` | fitted parameters, metrics, RQ tables and figures from the runs in `results/` |
 | `configs/` | the sweeps above and the fit settings (`fit.yaml`) |
 | `tests/` | schedule properties, branch = from-scratch for WSD and step decays, law formulas against brute-force sums, parameter recovery, end-to-end fit |
+
+## License
+
+Code: MIT (`LICENSE`). Data (`results/`, `results_pilot/`, `analysis/`, `figures/`): CC BY 4.0 (`LICENSE-DATA`).
